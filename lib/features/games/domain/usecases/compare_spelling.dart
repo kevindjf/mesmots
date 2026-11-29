@@ -7,8 +7,8 @@ import 'package:mesmots/core/utils/string_utils.dart';
 /// "ecolle" for "école" gives `[false, true, true, true, true, false]`:
 /// the "e" lacks its accent and one "l" is extra.
 List<bool> markTypedLetters(String typed, String word) {
-  final a = typed.nfc.toLowerCase().graphemes;
-  final b = word.nfc.toLowerCase().graphemes;
+  final a = typed.normalized.toLowerCase().graphemes;
+  final b = word.normalized.toLowerCase().graphemes;
 
   // Longest common subsequence table.
   final lcs = List.generate(a.length + 1, (_) => List.filled(b.length + 1, 0));

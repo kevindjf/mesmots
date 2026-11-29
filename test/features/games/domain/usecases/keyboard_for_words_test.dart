@@ -24,4 +24,23 @@ void main() {
     expect(keys.hasHyphen, isTrue);
     expect(keys.hasApostrophe, isTrue);
   });
+
+  test('offers the apostrophe for a typographic one', () {
+    // Act
+    final keys = keyboardForWords(const ['aujourd’hui']);
+
+    // Assert
+    expect(keys.hasApostrophe, isTrue);
+  });
+
+  test('offers the hyphen and space for their typographic forms', () {
+    // Act
+    final keys = keyboardForWords(
+      const ['arc\u2011en\u2011ciel', 'pomme\u00A0de terre'],
+    );
+
+    // Assert
+    expect(keys.hasHyphen, isTrue);
+    expect(keys.hasSpace, isTrue);
+  });
 }

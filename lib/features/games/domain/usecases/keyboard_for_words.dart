@@ -15,6 +15,15 @@ class KeyboardKeys {
     required this.hasHyphen,
     required this.hasApostrophe,
   });
+
+  /// The same keys without space, hyphen or apostrophe: letter grids leave
+  /// them out, so typing one would only fill a cell wrongly.
+  KeyboardKeys get lettersOnly => KeyboardKeys(
+        accents: accents,
+        hasSpace: false,
+        hasHyphen: false,
+        hasApostrophe: false,
+      );
 }
 
 /// Picks the extra keys for [words]: the accents they use, completed with
@@ -41,7 +50,7 @@ KeyboardKeys keyboardForWords(List<String> words) {
   const maxAccents = 10;
 
   final letters = {
-    for (final word in words) ...word.nfc.toLowerCase().graphemes,
+    for (final word in words) ...word.normalized.toLowerCase().graphemes,
   };
   final used = order.where(letters.contains).toList();
   final accents = <String>{
@@ -54,6 +63,6 @@ KeyboardKeys keyboardForWords(List<String> words) {
     accents: accents,
     hasSpace: letters.contains(' '),
     hasHyphen: letters.contains('-'),
-    hasApostrophe: letters.contains("'") || letters.contains('’'),
+    hasApostrophe: letters.contains("'"),
   );
 }

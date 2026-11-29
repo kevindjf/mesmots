@@ -248,4 +248,17 @@ void main() {
       throwsA(isA<CrosswordUnavailableException>()),
     );
   });
+
+  test('no apostrophe, hyphen or space key: grids leave them out', () async {
+    // Arrange
+    setUpList(["aujourd'hui", 'l’école', 'arc-en-ciel', 'jour', 'chat']);
+
+    // Act
+    final state = await load();
+
+    // Assert
+    expect(state.keys.hasApostrophe, isFalse);
+    expect(state.keys.hasHyphen, isFalse);
+    expect(state.keys.hasSpace, isFalse);
+  });
 }

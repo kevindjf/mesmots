@@ -287,7 +287,7 @@ class _ListEditScreenState extends ConsumerState<ListEditScreen> {
   }
 
   void _addWord() {
-    final word = _wordController.text.trim().toLowerCase().nfc;
+    final word = _wordController.text.trim().toLowerCase().normalized;
     if (word.isNotEmpty && !_words.contains(word)) {
       setState(() {
         _words.add(word);

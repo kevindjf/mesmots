@@ -80,4 +80,24 @@ void main() {
       expect(puzzle.checked().mistakes, isEmpty, reason: word);
     }
   });
+
+  test('never hides an apostrophe, and the puzzle stays solvable', () {
+    for (final word in ["aujourd'hui", 'aujourd’hui', "l'école", "c'est"]) {
+      // Arrange
+      var puzzle = generate(word);
+
+      // Act: help until full
+      for (var i = 0; i < puzzle.blanks.length; i++) {
+        puzzle = puzzle.hint();
+      }
+
+      // Assert
+      for (final b in puzzle.blanks) {
+        expect(puzzle.letters[b], isNot(anyOf("'", '’')), reason: word);
+      }
+      expect(puzzle.tiles, isNot(contains("'")), reason: word);
+      expect(puzzle.tiles, isNot(contains('’')), reason: word);
+      expect(puzzle.checked().mistakes, isEmpty, reason: word);
+    }
+  });
 }

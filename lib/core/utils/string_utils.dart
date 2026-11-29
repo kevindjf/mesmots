@@ -71,6 +71,28 @@ String normalizeNFC(String input) {
   return result;
 }
 
+/// Typographic signs keyboards insert in place of the plain ones the app
+/// stores and the child keyboard types: the iOS keyboard turns ' into ’,
+/// and text pasted from a document may hold non-breaking hyphens or spaces.
+const _typographicSigns = {
+  '’': "'", // right single quotation mark
+  '‘': "'", // left single quotation mark
+  'ʼ': "'", // modifier letter apostrophe
+  '´': "'", // acute accent
+  '`': "'", // grave accent
+  '\u2010': '-', // hyphen
+  '\u2011': '-', // non-breaking hyphen
+  '\u00A0': ' ', // no-break space
+  '\u202F': ' ', // narrow no-break space
+};
+
+final _typographicSign = RegExp('[${_typographicSigns.keys.join()}]');
+
+/// Normalize a word for storage and comparison: NFC accents, and plain
+/// apostrophes, hyphens and spaces ("aujourd’hui" -> "aujourd'hui").
+String normalizeWord(String input) => normalizeNFC(input)
+    .replaceAllMapped(_typographicSign, (m) => _typographicSigns[m[0]]!);
+
 /// Split a string into grapheme clusters (visual characters).
 ///
 /// Unlike `split('')` which splits by UTF-16 code units,
@@ -92,15 +114,19 @@ String graphemeAt(String input, int index) {
   return input.characters.elementAt(index);
 }
 
-/// Compare two strings for equality after NFC normalization and lowercasing.
+/// Compare two strings for equality after [normalizeWord] and lowercasing:
+/// a straight and a typographic apostrophe are the same.
 bool normalizedEquals(String a, String b) {
-  return normalizeNFC(a).toLowerCase() == normalizeNFC(b).toLowerCase();
+  return normalizeWord(a).toLowerCase() == normalizeWord(b).toLowerCase();
 }
 
 /// Extension on String for convenient access to normalization.
 extension FrenchStringExtension on String {
   /// Normalize to NFC form.
   String get nfc => normalizeNFC(this);
+
+  /// Normalize with [normalizeWord] (accents and typographic signs).
+  String get normalized => normalizeWord(this);
 
   /// Split into grapheme clusters.
   List<String> get graphemes => splitGraphemes(this);
@@ -112,7 +138,7 @@ extension FrenchStringExtension on String {
   ///
   /// Accents are kept (spelling matters); spaces, hyphens and apostrophes
   /// are dropped.
-  List<String> get gridLetters => normalizeNFC(this)
+  List<String> get gridLetters => normalizeWord(this)
       .toUpperCase()
       .characters
       .where((c) => !_gridSeparators.contains(c))
@@ -120,4 +146,4 @@ extension FrenchStringExtension on String {
 }
 
 /// Characters ignored when placing a word in a letter grid.
-const _gridSeparators = {' ', '-', "'", '’'};
+const _gridSeparators = {' ', '-', "'"};

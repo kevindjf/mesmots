@@ -208,8 +208,8 @@ class WritingGame extends _$WritingGame {
   void hint() {
     final q = _question;
     if (q == null || !q.canType) return;
-    final typed = q.input.nfc.graphemes;
-    final word = q.word.graphemes;
+    final typed = q.input.normalized.graphemes;
+    final word = q.word.normalized.graphemes;
     var right = 0;
     while (right < typed.length &&
         right < word.length &&

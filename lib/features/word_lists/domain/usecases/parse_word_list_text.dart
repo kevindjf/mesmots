@@ -45,7 +45,7 @@ class ParseWordListText {
   }
 
   Iterable<String> _parseLine(String rawLine) sync* {
-    final line = rawLine.nfc.replaceAll('’', "'").trim();
+    final line = rawLine.normalized.trim();
     if (line.isEmpty || line.endsWith(':')) return;
     if (_isTitle(line)) return;
 

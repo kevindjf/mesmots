@@ -21,4 +21,17 @@ void main() {
     expect(puzzle.tiles, isNot(contains('-')));
     expect(puzzle.tiles.length, 9);
   });
+
+  test('apostrophes stay given, straight or typographic', () {
+    for (final word in ["aujourd'hui", 'aujourd’hui', "c'est"]) {
+      // Act
+      final puzzle = scramblePuzzle(word);
+
+      // Assert
+      final apostrophe = word.indexOf(RegExp("['’]"));
+      expect(puzzle.blanks, isNot(contains(apostrophe)));
+      expect(puzzle.tiles, isNot(contains("'")));
+      expect(puzzle.tiles, isNot(contains('’')));
+    }
+  });
 }

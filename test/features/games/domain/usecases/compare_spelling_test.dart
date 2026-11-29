@@ -22,4 +22,13 @@ void main() {
     expect(markTypedLetters('maizon', 'maison'),
         [true, true, true, false, true, true]);
   });
+
+  test('treats straight and typographic apostrophes as the same', () {
+    // Act / Assert
+    expect(
+      markTypedLetters("aujourd'hui", 'aujourd’hui'),
+      everyElement(isTrue),
+    );
+    expect(markTypedLetters('l’école', "l'école"), everyElement(isTrue));
+  });
 }

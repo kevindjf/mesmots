@@ -20,6 +20,7 @@ class _MockHaptic extends Mock implements HapticService {}
 void main() {
   const listId = 'list';
   late WordList list;
+  var words = const ['école'];
   late ProviderContainer container;
 
   setUpAll(() {
@@ -33,7 +34,7 @@ void main() {
     final tts = _MockTts();
     final audio = _MockAudio();
     final haptic = _MockHaptic();
-    list = WordList.create(id: listId, name: 'Semaine', words: const ['école']);
+    list = WordList.create(id: listId, name: 'Semaine', words: words);
     when(() => repository.getById(listId)).thenAnswer((_) async => list);
     when(() => repository.update(any())).thenAnswer((invocation) async {
       list = invocation.positionalArguments.first as WordList;
@@ -197,6 +198,39 @@ void main() {
       // Assert
       expect(state().question!.cursor, isNull);
       expect(state().question!.cursorIndex, 3);
+    });
+  });
+
+  group('words with an apostrophe', () {
+    // The iOS keyboard saves the parent's word with a typographic
+    // apostrophe (’); the child keyboard types a straight one (').
+    setUpAll(() => words = const ['aujourd’hui']);
+    tearDownAll(() => words = const ['école']);
+
+    test('a straight apostrophe matches a typographic one', () async {
+      // Arrange
+      await start();
+      typeWord("aujourd'hui");
+
+      // Act
+      final submitting = game().submit();
+      await Future<void>.delayed(Duration.zero);
+
+      // Assert
+      expect(state().question!.phase, WritingPhase.correct);
+      await submitting;
+    });
+
+    test('help goes past the apostrophe', () async {
+      // Arrange
+      await start();
+      typeWord("aujourd'");
+
+      // Act
+      game().hint();
+
+      // Assert
+      expect(state().question!.input, "aujourd'h");
     });
   });
 }

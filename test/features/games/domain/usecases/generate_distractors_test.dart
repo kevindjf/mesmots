@@ -104,4 +104,17 @@ void main() {
     expect(allVariants('maison'), isNot(contains('maitson')));
     expect(allVariants('montagne'), isNot(contains('montagn')));
   });
+
+  test('keeps the apostrophe of elided words', () {
+    for (final word in ["aujourd'hui", 'aujourd’hui', "l'école", "c'est"]) {
+      // Act
+      final distractors = generate(word);
+
+      // Assert
+      final apostrophe = word.contains('’') ? '’' : "'";
+      expect(distractors, isNotEmpty, reason: word);
+      expect(distractors, everyElement(contains(apostrophe)), reason: word);
+      expect(distractors, isNot(contains(word)), reason: word);
+    }
+  });
 }

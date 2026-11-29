@@ -125,6 +125,30 @@ void main() {
       expect(crossword.isPlayable, isFalse);
     });
 
+    test('places words with an apostrophe without it', () {
+      for (var seed = 0; seed < 20; seed++) {
+        // Arrange
+        final generate = GenerateCrossword(random: Random(seed));
+
+        // Act
+        final crossword = generate(
+          const ["aujourd'hui", 'l’école', 'chat', 'hibou', 'jour'],
+        );
+
+        // Assert
+        expect(crossword.isPlayable, isTrue, reason: 'seed $seed');
+        expect(crossword.solution.values, isNot(contains("'")));
+        expect(crossword.solution.values, isNot(contains('’')));
+        final letters = {
+          for (final e in crossword.entries) e.word: e.letters.join(),
+        };
+        if (letters.containsKey("aujourd'hui")) {
+          expect(letters["aujourd'hui"], 'aujourdhui');
+        }
+        expectConsistent(crossword);
+      }
+    });
+
     test('empty or too short lists give an empty crossword', () {
       // Act
       final crossword = GenerateCrossword()(['a']);

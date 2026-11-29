@@ -144,7 +144,8 @@ class CrosswordGame extends _$CrosswordGame {
       },
       selectedEntry: 0,
       cursor: null,
-      keys: keyboardForWords([for (final e in crossword.entries) e.word]),
+      keys: keyboardForWords([for (final e in crossword.entries) e.word])
+          .lettersOnly,
     );
     final first = _firstUnsolved(initial) ?? 0;
     final state = _select(initial, first);

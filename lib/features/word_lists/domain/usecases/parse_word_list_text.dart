@@ -97,6 +97,7 @@ class ParseWordListText {
     final forbidden = word.replaceAll(_wordChars, '');
     if (forbidden.isNotEmpty) return null;
     if (letters < word.length * 0.7) return null;
-    return word;
+    final cleaned = word.cleanedWord;
+    return cleaned.isEmpty ? null : cleaned;
   }
 }

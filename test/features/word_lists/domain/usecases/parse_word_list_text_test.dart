@@ -22,7 +22,8 @@ void main() {
 
   test('removes numbering and bullets', () {
     // Act
-    final words = parse(['1. maison', '2) jardin', '3 - fleur', '• arbre', '- ciel']);
+    final words =
+        parse(['1. maison', '2) jardin', '3 - fleur', '• arbre', '- ciel']);
 
     // Assert
     expect(words, ['maison', 'jardin', 'fleur', 'arbre', 'ciel']);
@@ -38,7 +39,8 @@ void main() {
 
   test('removes leading articles', () {
     // Act
-    final words = parse(['la maison', 'un chien', "l'école", 'l’arbre', 'les amis']);
+    final words =
+        parse(['la maison', 'un chien', "l'école", 'l’arbre', 'les amis']);
 
     // Assert
     expect(words, ['maison', 'chien', 'école', 'arbre', 'amis']);
@@ -46,7 +48,8 @@ void main() {
 
   test('keeps compound words', () {
     // Act
-    final words = parse(['une pomme de terre', 'salle à manger', 'arc-en-ciel']);
+    final words =
+        parse(['une pomme de terre', 'salle à manger', 'arc-en-ciel']);
 
     // Assert
     expect(words, ['pomme de terre', 'salle à manger', 'arc-en-ciel']);
@@ -74,5 +77,13 @@ void main() {
 
     // Assert
     expect(words, ['école']);
+  });
+
+  test('writes foreign letters with the closest French one', () {
+    // Act
+    final words = parse(['piñata']);
+
+    // Assert
+    expect(words, ['pinata']);
   });
 }

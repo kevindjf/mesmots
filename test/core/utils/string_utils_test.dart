@@ -52,4 +52,44 @@ void main() {
       expect('pomme de terre'.gridLetters.join(), 'POMMEDETERRE');
     });
   });
+
+  group('cleanWord', () {
+    test('removes the period an iPhone adds after a double space', () {
+      // Act / Assert
+      expect(cleanWord('chat.'), 'chat');
+      expect(cleanWord('  Chat. '), 'chat');
+    });
+
+    test('removes punctuation, digits and emoji', () {
+      // Act / Assert
+      expect(cleanWord('café !'), 'café');
+      expect(cleanWord('cheval,'), 'cheval');
+      expect(cleanWord('2 chats'), 'chats');
+      expect(cleanWord('chat 🐱'), 'chat');
+    });
+
+    test('keeps French letters, œ, hyphens and apostrophes', () {
+      // Act / Assert
+      expect(cleanWord('Cœur'), 'cœur');
+      expect(cleanWord('Noël'), 'noël');
+      expect(cleanWord('arc-en-ciel'), 'arc-en-ciel');
+      expect(cleanWord('aujourd’hui'), "aujourd'hui");
+    });
+
+    test('collapses and trims spaces, hyphens and apostrophes', () {
+      // Act / Assert
+      expect(cleanWord('pomme  de   terre'), 'pomme de terre');
+      expect(cleanWord("-'chat'-"), 'chat');
+    });
+
+    test('writes foreign letters with the closest French one', () {
+      // Act / Assert
+      expect(cleanWord('piñata'), 'pinata');
+    });
+
+    test('returns an empty string when nothing can be typed', () {
+      // Act / Assert
+      expect(cleanWord('🐱 !'), isEmpty);
+    });
+  });
 }

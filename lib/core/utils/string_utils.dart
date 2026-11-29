@@ -93,6 +93,49 @@ final _typographicSign = RegExp('[${_typographicSigns.keys.join()}]');
 String normalizeWord(String input) => normalizeNFC(input)
     .replaceAllMapped(_typographicSign, (m) => _typographicSigns[m[0]]!);
 
+/// Letters from other languages, written with the closest French letter:
+/// the child keyboard cannot type them.
+const _foreignLetters = {
+  'á': 'a',
+  'ã': 'a',
+  'å': 'a',
+  'ì': 'i',
+  'í': 'i',
+  'ò': 'o',
+  'ó': 'o',
+  'õ': 'o',
+  'ø': 'o',
+  'ú': 'u',
+  'ñ': 'n',
+  'ý': 'y',
+  'ß': 'ss',
+};
+
+/// What a word may hold once cleaned: the letters the child keyboard can
+/// type, space, hyphen and apostrophe.
+final _notWordChar = RegExp("[^a-zàâäçéèêëîïôöùûüÿœæ' -]");
+final _repeatedSeparators = RegExp(r"([ '-])[ '-]*");
+final _edgeSeparators = RegExp(r"^[ '-]+|[ '-]+$");
+
+/// Clean a word a parent typed or pasted so every game can be played with
+/// it: [normalizeWord], lowercase, foreign letters written in French, and
+/// what the child keyboard cannot type removed (the period an iPhone adds
+/// after a double space, other punctuation, digits, emoji). Separators are
+/// collapsed and trimmed: "  Chat. " -> "chat", "pomme  de terre" ->
+/// "pomme de terre". Returns an empty string when nothing is left.
+String cleanWord(String input) {
+  final lower = normalizeWord(input).toLowerCase();
+  final buffer = StringBuffer();
+  for (final c in lower.characters) {
+    buffer.write(_foreignLetters[c] ?? c);
+  }
+  return buffer
+      .toString()
+      .replaceAll(_notWordChar, '')
+      .replaceAllMapped(_repeatedSeparators, (m) => m[1]!)
+      .replaceAll(_edgeSeparators, '');
+}
+
 /// Split a string into grapheme clusters (visual characters).
 ///
 /// Unlike `split('')` which splits by UTF-16 code units,
@@ -127,6 +170,9 @@ extension FrenchStringExtension on String {
 
   /// Normalize with [normalizeWord] (accents and typographic signs).
   String get normalized => normalizeWord(this);
+
+  /// Clean with [cleanWord] (lowercase, only what the child can type).
+  String get cleanedWord => cleanWord(this);
 
   /// Split into grapheme clusters.
   List<String> get graphemes => splitGraphemes(this);

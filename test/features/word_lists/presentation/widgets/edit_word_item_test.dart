@@ -56,8 +56,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.abc_rounded));
 
     // Assert
-    verify(() => tts.spell('sept', onLetter: any(named: 'onLetter')))
-        .called(1);
+    verify(() => tts.spell('sept', onLetter: any(named: 'onLetter'))).called(1);
   });
 
   testWidgets('the parent can remove the word', (tester) async {

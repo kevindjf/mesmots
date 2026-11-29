@@ -67,4 +67,24 @@ void main() {
     // Assert
     expect(entity.enabledGames, WordList.allGames);
   });
+
+  test('words no game can finish are cleaned when read', () {
+    // Arrange: saved by an older version, "chat." after a double space
+    final model = WordListModel()
+      ..uuid = 'old'
+      ..name = 'Ancienne liste'
+      ..createdAt = DateTime(2026)
+      ..updatedAt = DateTime(2026)
+      ..words = ['chat.', 'pomme  de terre', 'chat', '!!']
+      ..masterySuccess = [2, 1, 0, 0]
+      ..masteryErrors = [0, 1, 3, 0];
+
+    // Act
+    final entity = model.toEntity();
+
+    // Assert: the first copy of "chat" keeps its progress
+    expect(entity.words, ['chat', 'pomme de terre']);
+    expect(entity.statusOf('chat').successCount, 2);
+    expect(entity.statusOf('pomme de terre').consecutiveErrors, 1);
+  });
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:mesmots/core/extensions/letter_name.dart';
+import 'package:mesmots/core/extensions/spoken_word.dart';
 import 'package:mesmots/core/utils/string_utils.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -62,7 +63,7 @@ class TtsService {
       // Cut what is still being said (a spelling, the previous word):
       // iOS would otherwise queue the new word behind it.
       await _tts.stop();
-      await _tts.speak(word);
+      await _tts.speak(word.spoken);
     } catch (e) {
       print('TTS speak error: $e');
     }
@@ -88,7 +89,7 @@ class TtsService {
     try {
       await _tts.stop();
       if (sayWordFirst) {
-        await _sayToEnd(word);
+        await _sayToEnd(word.spoken);
         await Future.delayed(letterPause * 2);
       }
       final letters = word.graphemes;
